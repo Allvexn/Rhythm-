@@ -6,17 +6,21 @@ Windows-only desktop companion for the Rhythm Plus vertical-scrolling rhythm gam
 Install the .NET 8 SDK on Windows and run `dotnet publish RhythmPlus.csproj -c Release -r win-x64 --self-contained true`.
 
 ## Included
-- Dark WPF interface, always-on-top main window and Windows capture-exclusion request.
+- Dark WPF interface, always-on-top main window and floating status indicator.
+- Main window, selector and indicator request Windows capture exclusion.
 - Insert key toggles the detector.
-- Selectable playfield region and 4K–8K key layouts.
-- Screen-color sampling near the hit line and simultaneous lane key input.
+- Drag-to-select playfield overlay.
+- Initial automatic 4K–8K lane-count guess from vertical lane separators, with manual override.
+- 4K–8K keyboard layouts and simultaneous lane key input.
+- Screen-color sampling near the hit line; keys release when note pixels leave the line.
 - Timing-delay setting saved locally.
-- GitHub release updater that downloads the Windows ZIP, replaces the executable and restarts.
-- GitHub Actions builds Windows binaries on pushes and creates downloadable releases for `v*` tags.
+- GitHub release updater downloads the Windows ZIP, replaces the executable and restarts.
+- GitHub Actions builds self-contained Windows binaries on pushes and creates releases for `v*` tags.
 
 ## Accuracy and testing notice
-The screen detector is a first-pass color heuristic. It has not been validated against real gameplay and is not guaranteed to achieve perfect accuracy. It currently expects visible colored note pixels at 86% of the selected region height. Note skins, backgrounds, visual effects, scaling, lane geometry, holds, and scroll speed can cause false positives or missed notes. Lane count is selected manually; automatic mode recognition, motion-based timing prediction, hold-tail-specific handling, and automatic calibration still need work. Test in practice mode before relying on it.
+This is an early alpha. The screen detector is a first-pass color heuristic, not a validated game-specific vision model. It has not been tested against live gameplay and is not guaranteed to achieve perfect accuracy. It assumes visible colored note pixels at 86% of the selected region height. Note skins, background effects, scaling, lane geometry, overlapping notes, hold-note tails, and scroll speed can cause false positives or missed notes. Automatic lane detection is heuristic and may need manual correction. Timing delay is a simple post-detection delay, not automatic latency calibration. Real-game testing, motion-based timing prediction, robust hold-tail handling and calibration remain outstanding.
 
-The app is a source/build project until a tagged release is published. The updater requires a GitHub release containing `RhythmPlus-win-x64.zip`.
+## Downloads and updates
+The latest successful push build is available from its GitHub Actions run artifact. To publish a permanent in-app update, push a version tag such as `v0.1.0`; the workflow attaches `RhythmPlus-win-x64.zip` to the GitHub release. The updater expects that exact asset name.
 
 Repository: https://github.com/Allvexn/Rhythm-
