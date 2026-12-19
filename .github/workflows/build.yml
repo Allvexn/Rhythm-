@@ -2,6 +2,7 @@ name: Build Rhythm+
 on:
   push:
     branches: [main]
+    tags: ['v*']
   workflow_dispatch:
 jobs:
   build:
@@ -11,8 +12,23 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
-      - run: dotnet publish RhythmPlus.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish
+      - name: Publish Windows app
+        shell: pwsh
+        run: |
+          $version = "1.0.0"
+          if ($env:GITHUB_REF -like "refs/tags/*") { $version = $env:GITHUB_REF_NAME.TrimStart('v') }
+          dotnet publish RhythmPlus.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true "-p:Version=$version" -o publish
       - uses: actions/upload-artifact@v4
         with:
           name: RhythmPlus-win-x64
           path: publish/
+      - name: Package updater release
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        run: Compress-Archive -Path publish/* -DestinationPath RhythmPlus-win-x64.zip
+      - name: Publish GitHub release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: RhythmPlus-win-x64.zip
+          generate_release_notes: true
