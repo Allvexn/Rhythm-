@@ -1,7 +1,11 @@
-using System.Diagnostics;\nusing System.IO;\nusing System.Linq;\nusing System.Threading;\nusing System.Threading.Tasks;
+using System.Diagnostics;
+using System.IO;
 using System.IO.Compression;
+using System.Linq;
 using System.Net.Http;
 using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace RhythmPlus;
 
@@ -25,8 +29,7 @@ public static class Updater
         var tag = root.GetProperty("tag_name").GetString() ?? "v0.0.0";
         var versionText = tag.TrimStart('v','V');
         if (!Version.TryParse(versionText, out var version)) throw new InvalidDataException($"Invalid release version: {tag}");
-        var assets = root.GetProperty("assets").EnumerateArray();
-        foreach (var asset in assets)
+        foreach (var asset in root.GetProperty("assets").EnumerateArray())
         {
             var name = asset.GetProperty("name").GetString() ?? "";
             if (name.Equals("RhythmPlus-win-x64.zip", StringComparison.OrdinalIgnoreCase))
@@ -68,7 +71,7 @@ public static class Updater
             "@echo off\r\n" +
             "timeout /t 2 /nobreak >nul\r\n" +
             $"copy /y \"{escapedNew}\" \"{escapedExe}\" >nul\r\n" +
-            $"if errorlevel 1 (echo Update failed. & pause & exit /b 1)\r\n" +
+            "if errorlevel 1 (echo Update failed. & pause & exit /b 1)\r\n" +
             $"start \"\" \"{escapedExe}\"\r\n" +
             $"rmdir /s /q \"{escapedTemp}\"\r\n", token);
         Process.Start(new ProcessStartInfo("cmd.exe", $"/c \"{script}\"") { CreateNoWindow = true, UseShellExecute = false });
