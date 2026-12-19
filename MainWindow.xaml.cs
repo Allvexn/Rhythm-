@@ -64,6 +64,15 @@ public partial class MainWindow : Window
             var r=picker.SelectedRegion;
             playfield=new System.Drawing.Rectangle((int)r.X,(int)r.Y,(int)r.Width,(int)r.Height);
             RegionLabel.Text=$"Playfield: {playfield.Value.Width} × {playfield.Value.Height}";
+            try
+            {
+                using var frame=new System.Drawing.Bitmap(playfield.Value.Width,playfield.Value.Height);
+                using(var graphics=System.Drawing.Graphics.FromImage(frame))graphics.CopyFromScreen(playfield.Value.Location,System.Drawing.Point.Empty,playfield.Value.Size);
+                var detected=LaneModeDetector.Detect(frame);
+                if(detected is not null){ModeCombo.SelectedIndex=detected.Value-4;Mode.Text=$"Mode: auto-detected {detected}K";}
+                else Mode.Text="Mode: couldn't detect • choose below";
+            }
+            catch{Mode.Text="Mode: choose lane count below";}
             Status.Text="Ready • press INSERT to toggle";
         }
     }
