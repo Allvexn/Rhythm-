@@ -1,10 +1,13 @@
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Interop;
+using System.Runtime.InteropServices;
 namespace RhythmPlus;
 
 public sealed class PlayfieldSelector : Window
 {
+    [DllImport("user32.dll")] private static extern bool SetWindowDisplayAffinity(IntPtr hwnd,uint affinity);
     private Point? start;
     private Rect selection;
     public Rect SelectedRegion => selection;
@@ -14,6 +17,7 @@ public sealed class PlayfieldSelector : Window
         Topmost=true; ShowInTaskbar=false; Cursor=Cursors.Cross;
         Left=SystemParameters.VirtualScreenLeft; Top=SystemParameters.VirtualScreenTop;
         Width=SystemParameters.VirtualScreenWidth; Height=SystemParameters.VirtualScreenHeight;
+        SourceInitialized+=(_,_)=>SetWindowDisplayAffinity(new WindowInteropHelper(this).Handle,0x11);
         MouseLeftButtonDown+=Down; MouseMove+=Move; MouseLeftButtonUp+=Up;
         KeyDown+=(_,e)=>{if(e.Key==Key.Escape){DialogResult=false;Close();}};
     }
