@@ -6,7 +6,7 @@ using System.Text.Json;
 namespace RhythmPlus;
 public partial class MainWindow : Window {
  [DllImport("user32.dll")] static extern bool SetWindowDisplayAffinity(IntPtr hwnd,uint affinity);
- [DllImport("user32.dll")] static extern short GetAsyncKeyState(int key);
+ [DllImport("user32.dll")] static extern short GetAsyncKeyState(int key);\n [DllImport("user32.dll")] static extern IntPtr WindowFromPoint(System.Drawing.Point point);\n [DllImport("user32.dll")] static extern IntPtr GetAncestor(IntPtr hwnd,uint flags);\n [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr hwnd);
  readonly System.Windows.Threading.DispatcherTimer timer=new(){Interval=TimeSpan.FromMilliseconds(10)};
  bool previous,ready,updating;
  System.Drawing.Rectangle? playfield;
@@ -20,7 +20,7 @@ public partial class MainWindow : Window {
  timer.Tick+=(_,_)=>{bool down=(GetAsyncKeyState(0x2D)&0x8000)!=0;if(down&&!previous)ToggleEngine();previous=down;};timer.Start();
  Closed+=(_,_)=>{timer.Stop();StopEngine();};
  }
- void ToggleEngine(){if(engine is not null){StopEngine();return;}if(playfield is null){Status.Text="Select the playfield first";return;}try{engine=new ScreenNoteEngine(playfield.Value,LaneCount,(int)Offset.Value);engine.StatusChanged+=s=>Dispatcher.Invoke(()=>Status.Text=s);engine.Start();}catch(Exception ex){Status.Text="Could not start detector";MessageBox.Show(ex.Message,"Rhythm+");StopEngine();}}
+ void ToggleEngine(){if(engine is not null){StopEngine();return;}if(playfield is null){Status.Text="Select the playfield first";return;}try{var center=new System.Drawing.Point(playfield.Value.Left+playfield.Value.Width/2,playfield.Value.Top+playfield.Value.Height/2);var gameWindow=GetAncestor(WindowFromPoint(center),2);if(gameWindow!=IntPtr.Zero)SetForegroundWindow(gameWindow);engine=new ScreenNoteEngine(playfield.Value,LaneCount,(int)Offset.Value);engine.StatusChanged+=s=>Dispatcher.Invoke(()=>Status.Text=s);engine.Start();}catch(Exception ex){Status.Text="Could not start detector";MessageBox.Show(ex.Message,"Rhythm+");StopEngine();}}
  void StopEngine(){engine?.Stop();engine?.Dispose();engine=null;Status.Text="Stopped • press INSERT to toggle";}
  void SelectPlayfieldClick(object sender,RoutedEventArgs e){if(engine is not null)StopEngine();var picker=new PlayfieldSelector();if(picker.ShowDialog()==true){var r=picker.SelectedRegion;playfield=new System.Drawing.Rectangle((int)r.X,(int)r.Y,(int)r.Width,(int)r.Height);RegionLabel.Text=$"Playfield: {playfield.Value.Width} × {playfield.Value.Height}";Status.Text="Ready • press INSERT to toggle";}}
  void OffsetChanged(object sender,RoutedPropertyChangedEventArgs<double> e){if(!ready)return;OffsetLabel.Text=$"Offset: {(int)Offset.Value} ms";try{Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);File.WriteAllText(SettingsPath,JsonSerializer.Serialize((int)Offset.Value));}catch{}}
