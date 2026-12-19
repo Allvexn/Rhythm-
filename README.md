@@ -21,6 +21,6 @@ Install the .NET 8 SDK on Windows and run `dotnet publish RhythmPlus.csproj -c R
 This is an early alpha. The screen detector is a first-pass color heuristic, not a validated game-specific vision model. It has not been tested against live gameplay and is not guaranteed to achieve perfect accuracy. It assumes visible colored note pixels at 86% of the selected region height. Note skins, background effects, scaling, lane geometry, overlapping notes, hold-note tails, and scroll speed can cause false positives or missed notes. Automatic lane detection is heuristic and may need manual correction. Timing delay is a simple post-detection delay, not automatic latency calibration. Real-game testing, motion-based timing prediction, robust hold-tail handling and calibration remain outstanding.
 
 ## Downloads and updates
-The latest successful push build is available from its GitHub Actions run artifact. To publish a permanent in-app update, push a version tag such as `v0.1.0`; the workflow attaches `RhythmPlus-win-x64.zip` to the GitHub release. The updater expects that exact asset name.
+The latest successful push build is available from its GitHub Actions run artifact. To publish the first permanent in-app update, open Actions → Build Rhythm+ → Run workflow, enter `v0.1.0` in `release_version`, and run it. Later releases can be published by pushing a version tag such as `v0.1.1`. The workflow attaches `RhythmPlus-win-x64.zip` to each GitHub release. The updater expects that exact asset name.
 
 Repository: https://github.com/Allvexn/Rhythm-
