@@ -18,12 +18,14 @@ public partial class MainWindow : Window
     bool previous,ready,updating;
     System.Drawing.Rectangle? playfield;
     ScreenNoteEngine? engine;
+    readonly IndicatorWindow indicator;
     static string SettingsPath=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"RhythmPlus","settings.json");
     int LaneCount=>int.Parse(((System.Windows.Controls.ComboBoxItem)ModeCombo.SelectedItem).Content.ToString()![..1]);
 
     public MainWindow()
     {
         InitializeComponent();
+        indicator=new IndicatorWindow();indicator.Show();
         try{if(File.Exists(SettingsPath))Offset.Value=JsonSerializer.Deserialize<int>(File.ReadAllText(SettingsPath));}catch{}
         ready=true;
         VersionLabel.Text=$"Version {Updater.CurrentVersion}";
@@ -31,7 +33,7 @@ public partial class MainWindow : Window
         ModeCombo.SelectionChanged+=(_,_)=>{Mode.Text=$"Mode: {LaneCount}K";if(engine is not null)StopEngine();};
         timer.Tick+=(_,_)=>{bool down=(GetAsyncKeyState(0x2D)&0x8000)!=0;if(down&&!previous)ToggleEngine();previous=down;};
         timer.Start();
-        Closed+=(_,_)=>{timer.Stop();StopEngine();};
+        Closed+=(_,_)=>{timer.Stop();StopEngine();indicator.Close();};
     }
 
     void ToggleEngine()
@@ -45,12 +47,13 @@ public partial class MainWindow : Window
             if(gameWindow!=IntPtr.Zero)SetForegroundWindow(gameWindow);
             engine=new ScreenNoteEngine(playfield.Value,LaneCount,(int)Offset.Value);
             engine.StatusChanged+=s=>Dispatcher.Invoke(()=>Status.Text=s);
+            indicator.SetState(true);
             engine.Start();
         }
         catch(Exception ex){Status.Text="Could not start detector";MessageBox.Show(ex.Message,"Rhythm+");StopEngine();}
     }
 
-    void StopEngine(){engine?.Stop();engine?.Dispose();engine=null;Status.Text="Stopped • press INSERT to toggle";}
+    void StopEngine(){engine?.Stop();engine?.Dispose();engine=null;indicator.SetState(false);Status.Text="Stopped • press INSERT to toggle";}
 
     void SelectPlayfieldClick(object sender,RoutedEventArgs e)
     {
