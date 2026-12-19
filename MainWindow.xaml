@@ -4,5 +4,5 @@
 <TextBlock x:Name="Status" Text="Stopped • press INSERT to toggle" FontSize="14" FontWeight="SemiBold"/><TextBlock x:Name="Mode" Text="Mode: 4K" Margin="0,10,0,4"/>
 <ComboBox x:Name="ModeCombo" SelectedIndex="0"><ComboBoxItem Content="4K"/><ComboBoxItem Content="5K"/><ComboBoxItem Content="6K"/><ComboBoxItem Content="7K"/><ComboBoxItem Content="8K"/></ComboBox>
 <Button Content="Select playfield" Click="SelectPlayfieldClick"/><TextBlock x:Name="RegionLabel" Text="Playfield: not selected" Foreground="#AAAAB5" TextWrapping="Wrap" Margin="0,2,0,8"/>
-<TextBlock x:Name="OffsetLabel" Text="Offset: 0 ms"/><Slider x:Name="Offset" Minimum="-200" Maximum="200" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="OffsetChanged"/>
+<TextBlock x:Name="OffsetLabel" Text="Timing delay: 0 ms"/><Slider x:Name="Offset" Minimum="0" Maximum="200" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="OffsetChanged"/>
 <Button x:Name="UpdateButton" Content="Update app" Click="UpdateClick"/><TextBlock x:Name="VersionLabel" Text="Version 1.0.0" Foreground="#AAAAB5"/></StackPanel></Window>
