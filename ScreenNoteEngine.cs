@@ -37,7 +37,7 @@ public sealed class ScreenNoteEngine : IDisposable
                     notes[lane]=HasNoteAtLine(frame,x0,x1,hitY);
                 }
                 // Apply the configured timing correction once per frame so chords remain simultaneous.
-                if(offsetMs>0&&notes.Where((note,i)=>note&&!held[i]).Any())await Task.Delay(offsetMs,token);
+                if(offsetMs!=0&&notes.Where((note,i)=>note&&!held[i]).Any())await Task.Delay(Math.Abs(offsetMs),token);
                 for(int lane=0;lane<laneCount;lane++)
                 {
                     if(notes[lane]&&!held[lane]){InputSender.SetKey(keys[lane],true);held[lane]=true;}
