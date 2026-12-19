@@ -1,0 +1,6 @@
+<Window x:Class="RhythmPlus.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Rhythm+ • By Allvexn" Width="460" Height="370" Background="#16181D" Foreground="#F1F1F5" Topmost="True" WindowStartupLocation="CenterScreen" ResizeMode="CanMinimize">
+<Window.Resources><Style TargetType="Button"><Setter Property="Background" Value="#6E54B5"/><Setter Property="Foreground" Value="White"/><Setter Property="Padding" Value="12,8"/><Setter Property="Margin" Value="0,6"/></Style></Window.Resources>
+<StackPanel Margin="24"><TextBlock Text="Rhythm+" FontSize="32" FontWeight="Bold"/><TextBlock Text="By Allvexn" Foreground="#A58CE9" Margin="0,0,0,18"/>
+<TextBlock x:Name="Status" Text="Stopped • INSERT to toggle"/><TextBlock x:Name="Mode" Text="Mode: not detected" Margin="0,8"/>
+<TextBlock x:Name="OffsetLabel" Text="Offset: 0 ms"/><Slider x:Name="Offset" Minimum="-200" Maximum="200" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="OffsetChanged"/>
+<Button Content="Update app" Click="UpdateClick"/><TextBlock x:Name="VersionLabel" Text="Version 1.0.0" Foreground="#AAAAB5"/></StackPanel></Window>
